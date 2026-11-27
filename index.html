@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Бюджет</title>
+<meta name="theme-color" content="#0a0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Бюджет">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0a0d14;--glass:rgba(255,255,255,.07);--stroke:rgba(255,255,255,.12);--text:#f5f7fb;--muted:#8b93a7;--accent:#6f97ff;--green:#34D399;--red:#F87171}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(900px 600px at 10% -10%,rgba(60,90,200,.35),transparent 60%),radial-gradient(800px 500px at 110% 10%,rgba(120,60,180,.28),transparent 60%),radial-gradient(700px 600px at 50% 110%,rgba(20,120,120,.25),transparent 60%),var(--bg);background-attachment:fixed;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--stroke);border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);padding:18px;margin-bottom:14px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px;margin:8px 4px 14px}
+.muted{color:var(--muted);font-size:13px}
+.banner{font-size:13px;color:#d4dbeb;padding:12px 14px;border-radius:16px;background:rgba(111,151,255,.12);border:1px solid rgba(111,151,255,.25);margin-bottom:14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpis .glass{margin:0}
+.kpi .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.kpi .value{font-size:21px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media(min-width:680px){.grid2{grid-template-columns:1fr 1fr}}
+.grid2 .glass{margin:0}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.donut{position:relative;width:200px;height:200px;flex:none}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut .center b{font-size:17px;font-variant-numeric:tabular-nums}
+.legend{flex:1;min-width:210px;display:flex;flex-direction:column;gap:9px}
+.leg{display:flex;align-items:center;gap:10px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.leg .amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.leg .pct{width:42px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:rgba(52,211,153,.15);color:#6ee7b7}
+.bad{background:rgba(248,113,113,.15);color:#fca5a5}
+.ring-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .center b{font-size:22px;font-variant-numeric:tabular-nums}
+.stats{flex:1;min-width:180px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats div span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.stats div b{font-size:16px;font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:var(--muted)}
+input{background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:var(--text);border-radius:14px;padding:11px 13px;font-size:16px;width:100%;outline:none;font-family:inherit;color-scheme:dark}
+input:focus{border-color:rgba(111,151,255,.7);box-shadow:0 0 0 3px rgba(111,151,255,.18)}
+.inrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.advice{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.advice p{font-size:14px;line-height:1.45;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.chart{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:0 8px 10px}
+td{padding:10px 8px;border-top:1px solid rgba(255,255,255,.07);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,120px) 40px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row input{padding:9px 10px;min-width:0}
+.row .del{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.25);color:#fca5a5;border-radius:12px;height:40px;font-size:16px;cursor:pointer}
+.add{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:6px}
+@media(max-width:520px){.add{grid-template-columns:1fr 1fr}.add button{grid-column:1/-1}}
+.btn{background:linear-gradient(180deg,#7ea3ff,#5276ea);border:0;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;font-size:15px;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(82,118,234,.35)}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--stroke);box-shadow:none;color:#fca5a5}
+@media(max-width:520px){.donut-wrap{flex-direction:column}.legend{width:100%;min-width:0}}
+@media(max-width:400px){table{font-size:13px}td,th{padding:8px 4px}th{font-size:11px}.donut{width:170px;height:170px}.leg .amt{font-size:13px}}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Бюджет</h1>
+    <div class="muted" id="sub"></div>
+  </div>
+  <div id="dash"></div>
+
+  <section class="glass">
+    <h2>Периоды</h2>
+    <div class="add">
+      <div class="field"><label for="new-date">Дата</label><input type="date" id="new-date"></div>
+      <div class="field"><label for="new-income">Доход, ₽</label><input type="number" inputmode="decimal" step="0.01" min="0" id="new-income" placeholder="0"></div>
+      <button class="btn" data-action="add">Добавить</button>
+    </div>
+    <p class="muted" style="margin-bottom:6px">Изменить доход или дату можно прямо в списке. Новый период сортируется по дате.</p>
+    <div id="list"></div>
+  </section>
+
+  <div class="foot">
+    <span class="muted">Данные хранятся только на этом устройстве.</span>
+    <button class="btn ghost" data-action="reset">Сбросить данные</button>
+  </div>
+</div>
+
+<script>
+const KEY = 'budget.pwa.v1';
+const LOW = 20000;
+const CATS = [
+  {key:'rent',   name:'Квартира',                share:.47, zeroBelow:true,  color:'#6F97FF'},
+  {key:'credit', name:'Кредитка',                share:.08, zeroBelow:true,  color:'#FB7185'},
+  {key:'save',   name:'Накопления',              share:.15, zeroBelow:false, color:'#34D399'},
+  {key:'food',   name:'Продукты и быт',          share:.15, zeroBelow:false, color:'#FBBF24'},
+  {key:'conn',   name:'Связь и подписки',        share:.04, zeroBelow:true,  color:'#A78BFA'},
+  {key:'life',   name:'Личные расходы и досуг',  share:.11, zeroBelow:false, color:'#F472B6'}
+];
+const CHECKS = [
+  {name:'Обязательные (аренда + кредитка)', key:'oblig', norm:.5,  kind:'max', note:'Правило 50/30/20: обязательные — не более половины дохода'},
+  {name:'Аренда квартиры',                  key:'rent',  norm:.3,  kind:'max', note:'Ориентир — до 30% дохода; главный резерв экономии'},
+  {name:'Накопления',                       key:'save',  norm:.2,  kind:'min', note:'Минимум 20% — основа подушки безопасности'},
+  {name:'Продукты и быт',                   key:'food',  norm:.15, kind:'max', note:'Ориентир 10–15% дохода'},
+  {name:'Личные расходы и досуг',           key:'life',  norm:.15, kind:'max', note:'Ориентир до 15%; можно расти вместе с доходом'},
+  {name:'Связь и подписки',                 key:'conn',  norm:.05, kind:'max', note:'Ориентир до 5%; регулярно проверяйте подписки'}
+];
+const DEFAULTS = {
+  target: 100000,
+  years: 6,
+  periods: [
+    {id:'p1', date:'2026-11-10', income:66758.31},
+    {id:'p2', date:'2026-11-26', income:7539.83}
+  ]
+};
+
+let state = load();
+
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.periods)) return s;
+  } catch (e) {}
+  return structuredClone(DEFAULTS);
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:0});
+const rub = v => nf.format(Math.round(v) || 0) + ' ₽';
+const pct = v => Math.round(v * 100) + '%';
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const fmtDate = iso => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; };
+const localISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
+function allocate(inc){
+  const low = inc < LOW;
+  const pool = CATS.filter(c => !c.zeroBelow).reduce((s, c) => s + c.share, 0);
+  const a = {income: inc};
+  for (const c of CATS) {
+    if (low) a[c.key] = c.zeroBelow ? 0 : inc * c.share / pool;
+    else a[c.key] = inc * c.share;
+  }
+  a.oblig = a.rent + a.credit;
+  a.total = CATS.reduce((s, c) => s + a[c.key], 0);
+  return a;
+}
+
+function compute(){
+  const ps = [...state.periods]
+    .sort((x, y) => x.date.localeCompare(y.date))
+    .map(p => ({...p, a: allocate(p.income)}));
+  let cum = 0;
+  ps.forEach(p => { cum += p.a.save; p.cum = cum; });
+  const saved = cum;
+  const remaining = Math.max(0, state.target - saved);
+  const avg = ps.length ? saved / ps.length : 0;
+  return {
+    ps,
+    last: ps.length ? ps[ps.length - 1] : {income: 0, a: allocate(0), cum: 0},
+    prev: ps.length > 1 ? ps[ps.length - 2] : null,
+    saved,
+    remaining,
+    perPeriod: state.years > 0 ? remaining / state.years : 0,
+    avg,
+    eta: remaining <= 0 ? 0 : (avg > 0 ? Math.ceil(remaining / avg) : null),
+    progress: state.target > 0 ? Math.min(1, saved / state.target) : 0
+  };
+}
+
+function advice(c){
+  const L = c.last, t = state.target, out = [];
+  out.push(`Накоплено ${rub(c.saved)} из ${rub(t)} — ${pct(c.progress)} цели.`);
+  if (c.remaining <= 0) out.push('Цель достигнута! Задайте новую сумму в поле «Целевая сумма».');
+  else out.push(`Осталось ${rub(c.remaining)}. Чтобы закрыть её за ${state.years} периодов, откладывайте по ${rub(c.perPeriod)} в каждый период.`);
+  if (c.remaining > 0) {
+    if (c.saved <= 0) out.push('Накоплений пока нет. Начните с регулярного перевода, даже небольшого.');
+    else out.push(`В среднем вы откладываете ${rub(c.avg)} за период. При таком темпе цель будет достигнута примерно через ${c.eta} периодов.`);
+  }
+  if (L.income <= 0) out.push('Нет дохода в последнем периоде.');
+  else {
+    const sh = L.a.save / L.income;
+    out.push(sh < .2
+      ? `Доля накоплений в последнем периоде ${pct(sh)} — ниже ориентира 20%. Поднимите её: это +${rub(L.income * .2 - L.a.save)} за период. Источник — личные расходы и досуг.`
+      : `Доля накоплений ${pct(sh)} — не ниже ориентира 20%. Держите темп и переводите накопления в день получения дохода.`);
+  }
+  const credit = CATS.find(x => x.key === 'credit').share;
+  out.push(L.income < LOW
+    ? 'При доходе ниже 20 000 ₽ правило обнуляет кредитку. Погашайте её при первой возможности.'
+    : `Кредитка (${pct(credit)} дохода): после погашения ${rub(L.income * credit)} за период можно направить на накопления.`);
+  out.push('Автоматизируйте: переводите накопления отдельным платежом в день зарплаты, а не из остатка. Меняйте цель и срок — блок пересчитается автоматически.');
+  return out;
+}
+
+function donut(parts, total){
+  const R = 80, C = 2 * Math.PI * R;
+  let off = 0;
+  const segs = parts.filter(p => p.v > 0).map(p => {
+    const len = total > 0 ? p.v / total * C : 0;
+    const s = `<circle r="${R}" cx="100" cy="100" fill="none" stroke="${p.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}"/>`;
+    off += len;
+    return s;
+  }).join('');
+  return `<svg viewBox="0 0 200 200"><circle r="${R}" cx="100" cy="100" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="26"/>${segs}</svg>`;
+}
+
+function ring(p){
+  const R = 62, C = 2 * Math.PI * R, len = p * C;
+  return `<svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>` +
+    `<circle cx="75" cy="75" r="${R}" fill="none" stroke="url(#gr)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len} ${C - len}"/>` +
+    `<defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#6F97FF"/></linearGradient></defs></svg>`;
+}
+
+function lineChart(ps, target){
+  if (!ps.length) return '<p class="muted">Добавьте период, чтобы увидеть график.</p>';
+  const W = 640, H = 240, pl = 56, pr = 16, pt = 16, pb = 30;
+  const maxY = Math.max(target, ...ps.map(p => p.cum), 1) * 1.08;
+  const x = i => ps.length === 1 ? (pl + W - pr) / 2 : pl + i * (W - pl - pr) / (ps.length - 1);
+  const y = v => pt + (H - pt - pb) * (1 - v / maxY);
+  const pts = ps.map((p, i) => [x(i), y(p.cum)]);
+  const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const area = line + ` L${pts[pts.length - 1][0].toFixed(1)} ${H - pb} L${pts[0][0].toFixed(1)} ${H - pb} Z`;
+  let grid = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = maxY * k / 4 / 1.08, yy = y(v);
+    grid += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.07)"/>` +
+      `<text x="${pl - 8}" y="${yy + 4}" text-anchor="end" fill="#8b93a7" font-size="11">${v >= 1000 ? Math.round(v / 1000) + ' тыс.' : Math.round(v)}</text>`;
+  }
+  const gy = y(target);
+  const labels = ps.map((p, i) => (ps.length <= 8 || i === 0 || i === ps.length - 1 || i % Math.ceil(ps.length / 6) === 0)
+    ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="#8b93a7" font-size="11">${fmtDate(p.date)}</text>` : '').join('');
+  const dots = pts.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="#0a0d14" stroke="#6F97FF" stroke-width="2"/>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F97FF" stop-opacity=".35"/><stop offset="1" stop-color="#6F97FF" stop-opacity="0"/></linearGradient></defs>
+    ${grid}
+    <line x1="${pl}" x2="${W - pr}" y1="${gy}" y2="${gy}" stroke="#F87171" stroke-dasharray="6 6" stroke-width="1.5"/>
+    <text x="${W - pr}" y="${gy - 6}" text-anchor="end" fill="#F87171" font-size="11">цель ${rub(target)}</text>
+    <path d="${area}" fill="url(#ga)"/>
+    <path d="${line}" fill="none" stroke="#6F97FF" stroke-width="3" stroke-linejoin="round"/>
+    ${dots}${labels}
+  </svg>`;
+}
+
+function render(){
+  const c = compute(), L = c.last;
+  const dAll = CATS.map(k => ({v: L.a[k.key], color: k.color}));
+  const prevInc = c.prev ? c.prev.income : null;
+  const incChange = prevInc && prevInc > 0 ? L.income / prevInc - 1 : null;
+  const sharePct = L.income > 0 ? L.a.save / L.income : 0;
+  const notDist = L.income - L.a.total;
+  const low = L.income > 0 && L.income < LOW;
+
+  document.getElementById('sub').textContent = c.ps.length
+    ? `Данные на ${fmtDate(L.date)} · периодов: ${c.ps.length}` : 'Нет периодов';
+
+  const banner = !c.ps.length ? 'Добавьте первый период ниже: дата и доход.'
+    : low ? 'Режим: низкий доход — все средства распределены на накопления, продукты и быт, личные расходы и досуг.'
+    : 'Режим: стандартное распределение по всем категориям.';
+
+  const checks = CHECKS.map(ch => {
+    const f = L.income > 0 ? L.a[ch.key] / L.income : 0;
+    const ok = ch.kind === 'max' ? f <= ch.norm : f >= ch.norm;
+    return `<tr><td>${esc(ch.name)}<div class="muted" style="font-size:12px;margin-top:2px">${esc(ch.note)}</div></td>
+      <td class="n"><b>${pct(f)}</b></td>
+      <td class="n muted">${ch.kind === 'max' ? '≤ ' : '≥ '}${pct(ch.norm)}</td>
+      <td class="n"><span class="tag ${ok ? 'ok' : 'bad'}">${ok ? 'В норме' : (ch.kind === 'max' ? 'Выше нормы' : 'Ниже нормы')}</span></td></tr>`;
+  }).join('');
+
+  const legend = CATS.map(k => `<div class="leg"><span class="dot" style="background:${k.color}"></span>
+      <span>${esc(k.name)}</span><span class="amt">${rub(L.a[k.key])}</span><span class="pct">${pct(L.income ? L.a[k.key] / L.income : 0)}</span></div>`).join('');
+
+  document.getElementById('dash').innerHTML = `
+    <div class="banner">${esc(banner)}</div>
+    <div class="kpis">
+      <div class="glass kpi"><div class="label">Доход (последний период)</div><div class="value">${rub(L.income)}</div>
+        <div class="sub">${incChange === null ? '—' : (incChange >= 0 ? '+' : '') + pct(incChange) + ' к предыдущему'}</div></div>
+      <div class="glass kpi"><div class="label">Накопления за период</div><div class="value">${rub(L.a.save)}</div>
+        <div class="sub">доля дохода ${pct(sharePct)}</div></div>
+      <div class="glass kpi"><div class="label">Накоплено всего</div><div class="value">${rub(c.saved)}</div>
+        <div class="sub">${pct(c.progress)} цели</div></div>
+      <div class="glass kpi"><div class="label">Не распределено</div><div class="value">${rub(notDist)}</div>
+        <div class="sub">${Math.abs(notDist) < 1 ? 'баланс сходится' : 'проверьте распределение'}</div></div>
+    </div>
+
+    <div class="grid2">
+      <section class="glass">
+        <h2>Распределение за период</h2>
+        <div class="donut-wrap">
+          <div class="donut">${donut(dAll, L.income)}
+            <div class="center"><span class="muted" style="font-size:12px">Доход</span><b>${rub(L.income)}</b></div></div>
+          <div class="legend">${legend}</div>
+        </div>
+      </section>
+      <section class="glass">
+        <h2>Цель накоплений</h2>
+        <div class="ring-wrap">
+          <div class="ring">${ring(c.progress)}
+            <div class="center"><b>${pct(c.progress)}</b><span class="muted" style="font-size:12px">цели</span></div></div>
+          <div class="stats">
+            <div><span>Накоплено</span><b>${rub(c.saved)}</b></div>
+            <div><span>Осталось</span><b>${rub(c.remaining)}</b></div>
+            <div><span>Цель</span><b>${rub(state.target)}</b></div>
+            <div><span>В период</span><b>${rub(c.perPeriod)}</b></div>
+          </div>
+        </div>
+        <div class="inrow">
+          <div class="field"><label for="target">Целевая сумма, ₽</label><input type="number" inputmode="decimal" id="target" data-field="target" value="${state.target}"></div>
+          <div class="field"><label for="years">Срок, периодов</label><input type="number" inputmode="numeric" min="1" id="years" data-field="years" value="${state.years}"></div>
+        </div>
+        <div class="advice">${advice(c).map(t => `<p>${esc(t)}</p>`).join('')}</div>
+      </section>
+    </div>
+
+    <section class="glass" style="margin-top:14px">
+      <h2>Прогресс накоплений</h2>
+      ${lineChart(c.ps, state.target)}
+    </section>
+
+    <section class="glass">
+      <h2>Экономическая проверка · последний период</h2>
+      <table>
+        <thead><tr><th>Категория</th><th class="n">Факт</th><th class="n">Норма</th><th class="n">Оценка</th></tr></thead>
+        <tbody>${checks}</tbody>
+      </table>
+      <p class="muted" style="margin-top:12px;font-size:12px">Ориентиры — распространённые рекомендации (правило 50/30/20), а не строгие нормы.</p>
+    </section>
+  `;
+  renderList(c);
+}
+
+function renderList(c){
+  const rows = [...c.ps].reverse();
+  document.getElementById('list').innerHTML = rows.length ? rows.map(p => `
+    <div class="row">
+      <input type="date" value="${esc(p.date)}" data-field="date" data-id="${esc(p.id)}" aria-label="Дата периода">
+      <input type="number" inputmode="decimal" step="0.01" value="${p.income}" data-field="income" data-id="${esc(p.id)}" aria-label="Доход периода">
+      <button class="del" data-action="del" data-id="${esc(p.id)}" aria-label="Удалить период">✕</button>
+    </div>`).join('') : '<p class="muted">Периодов пока нет.</p>';
+}
+
+document.addEventListener('change', e => {
+  const el = e.target, f = el.dataset.field;
+  if (!f) return;
+  if (f === 'target') { const v = num(el.value); state.target = v === null || v < 0 ? state.target : v; }
+  else if (f === 'years') { const v = Math.round(num(el.value)); state.years = v > 0 ? v : state.years; }
+  else {
+    const p = state.periods.find(q => q.id === el.dataset.id);
+    if (!p) return;
+    if (f === 'income') { const v = num(el.value); if (v === null || v < 0) return; p.income = v; }
+    if (f === 'date' && el.value) p.date = el.value;
+  }
+  save(); render();
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-action]');
+  if (!b) return;
+  const act = b.dataset.action;
+  if (act === 'add') {
+    const d = document.getElementById('new-date').value || localISO();
+    const v = num(document.getElementById('new-income').value);
+    if (v === null || v < 0) { alert('Введите доход (неотрицательное число).'); return; }
+    state.periods.push({id: uid(), date: d, income: v});
+    document.getElementById('new-income').value = '';
+    save(); render();
+  } else if (act === 'del') {
+    if (!confirm('Удалить период?')) return;
+    state.periods = state.periods.filter(p => p.id !== b.dataset.id);
+    save(); render();
+  } else if (act === 'reset') {
+    if (!confirm('Удалить все данные и вернуть стартовые значения?')) return;
+    state = structuredClone(DEFAULTS);
+    save(); render();
+  }
+});
+
+document.getElementById('new-date').value = localISO();
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
